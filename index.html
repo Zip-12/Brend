@@ -31,6 +31,31 @@
             background-color: #FDFBF7;
             color: #2C2A29;
         }
+
+        .menu-tools { max-width: 900px; margin: 0 auto 2rem; }
+        .search-box { display:flex; align-items:center; gap:.75rem; background:#fff; border:1px solid #e7e5e4; border-radius:16px; padding:.9rem 1rem; box-shadow:0 4px 18px rgba(44,42,41,.04); }
+        .search-box i { color:#4A6B37; }
+        .search-box input { width:100%; outline:none; background:transparent; color:#2C2A29; }
+        .category-filters { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin-top:1rem; }
+        .category-chip { border:1px solid rgba(74,107,55,.22); border-radius:999px; padding:.6rem 1rem; color:#4A6B37; background:#fff; font-size:.875rem; font-weight:700; transition:all .2s ease; }
+        .category-chip:hover,.category-chip.active { background:#4A6B37; color:#fff; border-color:#4A6B37; transform:translateY(-1px); }
+        .menu-result-count { text-align:center; color:#78716c; font-size:.8rem; margin-top:.8rem; }
+        .dish-card { animation:cardIn .35s ease both; }
+        @keyframes cardIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+        .dish-photo { position:relative; }
+        .dish-photo img { transition:transform .45s ease; }
+        .dish-card:hover .dish-photo img { transform:scale(1.055); }
+        .favorite-btn { position:absolute; top:12px; right:12px; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.94); color:#78716c; box-shadow:0 3px 12px rgba(0,0,0,.12); transition:all .2s ease; }
+        .favorite-btn.is-favorite { color:#e06d38; }
+        .favorite-btn:hover { transform:scale(1.08); }
+        .empty-menu { grid-column:1/-1; text-align:center; padding:3rem 1rem; color:#78716c; background:#fff; border:1px dashed #d6d3d1; border-radius:20px; }
+        button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:3px solid rgba(224,109,56,.55); outline-offset:3px; }
+        @media (max-width:640px) {
+            .menu-tools { margin-bottom:1.5rem; }
+            .category-filters { justify-content:flex-start; overflow-x:auto; flex-wrap:nowrap; padding:.2rem .1rem .5rem; }
+            .category-chip { white-space:nowrap; }
+        }
+
     </style>
 </head>
 <body class="bg-sakuraBg text-sakuraDark antialiased selection:bg-sakuraOrange selection:text-white">
@@ -106,6 +131,23 @@
         <div class="text-center max-w-2xl mx-auto mb-12">
             <h2 class="text-3xl font-bold tracking-tight text-sakuraGreen mb-3">Наше Меню</h2>
             <p class="text-gray-600">Выберите любимые блюда, добавьте их в корзину и оформите заказ в пару кликов.</p>
+        </div>
+
+
+        <!-- Поиск и фильтры -->
+        <div class="menu-tools">
+            <label class="search-box">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input id="dish-search" type="search" placeholder="Найти любимые роллы..." aria-label="Поиск блюд">
+            </label>
+            <div id="category-filters" class="category-filters" aria-label="Категории меню">
+                <button class="category-chip active" data-category="Все" type="button">Все блюда</button>
+                <button class="category-chip" data-category="Роллы" type="button">Роллы</button>
+                <button class="category-chip" data-category="Сеты" type="button">Сеты</button>
+                <button class="category-chip" data-category="Суши" type="button">Суши</button>
+                <button class="category-chip" data-category="Избранное" type="button">♡ Избранное</button>
+            </div>
+            <p id="menu-result-count" class="menu-result-count" aria-live="polite"></p>
         </div>
 
         <!-- Сетка блюд (3-4 в ряд на ПК, 1-2 на смартфоне) -->
@@ -206,8 +248,8 @@
                     </div>
 
                     <form id="order-form" class="space-y-4">
-                        <!-- Настройки отправки Web3Forms (Замените YOUR_ACCESS_KEY_HERE на свой ключ) -->
-                        <input type="hidden" name="access_key" value="b98bbe01-1fff-44cd-b890-5013b64b5ae8">
+                        <!-- Вставьте сюда новый ключ Web3Forms. Старый ключ был опубликован в исходном HTML — его лучше заменить. -->
+                        <input type="hidden" name="access_key" value="YOUR_NEW_WEB3FORMS_ACCESS_KEY">
                         <input type="hidden" name="subject" value="Новый заказ с сайта Sakura Sushi!">
                         <input type="hidden" name="from_name" value="Sakura Sushi Bot">
                         <input type="hidden" id="hidden-order-details" name="order_details" value="">
@@ -283,6 +325,7 @@
         const dishes = [
             {
                 id: 1,
+                category: "Роллы",
                 name: "Филадельфия Классик",
                 composition: "Лосось, сливочный сыр Филадельфия, огурец, рис, нори",
                 weight: "260 г",
@@ -291,6 +334,7 @@
             },
             {
                 id: 2,
+                category: "Роллы",
                 name: "Калифорния с лососем",
                 composition: "Лосось, авокадо, огурец, икра масаго, майонез",
                 weight: "240 г",
@@ -299,6 +343,7 @@
             },
             {
                 id: 3,
+                category: "Роллы",
                 name: "Дракон с угрем",
                 composition: "Угорь, копченый лосось, авокадо, унаги соус, кунжут",
                 weight: "280 г",
@@ -307,6 +352,7 @@
             },
             {
                 id: 4,
+                category: "Сеты",
                 name: "Сет «Сакура» (32 шт)",
                 composition: "Филадельфия, Калифорния, Маки с угрем, Дракон",
                 weight: "950 г",
@@ -315,6 +361,7 @@
             },
             {
                 id: 5,
+                category: "Роллы",
                 name: "Ролл Спайс Тунец",
                 composition: "Тунец, острая спайс-соус паста, зеленый лук, кунжут",
                 weight: "230 г",
@@ -323,7 +370,8 @@
             },
             {
                 id: 6,
-                name: "Суси нигири Лосось",
+                category: "Суши",
+                name: "Суши нигири с лососем",
                 composition: "Свежий охлажденный лосось на подушке из отборного риса",
                 weight: "50 г",
                 price: 75,
@@ -331,6 +379,7 @@
             },
             {
                 id: 7,
+                category: "Роллы",
                 name: "Маки с огурцом",
                 composition: "Классический легкий ролл с хрустящим огурцом и кунжутом",
                 weight: "160 г",
@@ -339,6 +388,7 @@
             },
             {
                 id: 8,
+                category: "Роллы",
                 name: "Запеченный ролл с креветкой",
                 composition: "Тигровая креветка, сырный соус умами, авокадо, унаги",
                 weight: "290 г",
@@ -348,34 +398,82 @@
         ];
 
         // Состояние корзины: { dishId: quantity }
-        let cart = {};
+        let cart = JSON.parse(localStorage.getItem("sakura-cart") || "{}");
 
-        // Рендер карточек блюд
+        // Поиск, категории и избранное
+        let activeCategory = "Все";
+        let favorites = JSON.parse(localStorage.getItem("sakura-favorites") || "[]");
+
+        function saveFavorites() {
+            localStorage.setItem("sakura-favorites", JSON.stringify(favorites));
+        }
+
+        function setCategory(category) {
+            activeCategory = category;
+            document.querySelectorAll(".category-chip").forEach(button => {
+                button.classList.toggle("active", button.dataset.category === category);
+            });
+            renderDishes();
+        }
+
+        document.getElementById("category-filters").addEventListener("click", event => {
+            const button = event.target.closest("[data-category]");
+            if (button) setCategory(button.dataset.category);
+        });
+
+        document.getElementById("dish-search").addEventListener("input", renderDishes);
+
+        // Рендер карточек блюд с учетом поиска, категории и избранного
         function renderDishes() {
             const grid = document.getElementById('dish-grid');
-            grid.innerHTML = '';
+            const query = document.getElementById("dish-search").value.trim().toLowerCase();
 
-            dishes.forEach(dish => {
+            const visibleDishes = dishes.filter(dish => {
+                const matchesSearch = `${dish.name} ${dish.composition}`.toLowerCase().includes(query);
+                const matchesCategory = activeCategory === "Все"
+                    || (activeCategory === "Избранное" ? favorites.includes(dish.id) : dish.category === activeCategory);
+                return matchesSearch && matchesCategory;
+            });
+
+            grid.innerHTML = '';
+            document.getElementById("menu-result-count").textContent =
+                `Найдено блюд: ${visibleDishes.length}`;
+
+            if (visibleDishes.length === 0) {
+                grid.innerHTML = `<div class="empty-menu">
+                    <i class="fa-solid fa-bowl-food text-3xl mb-3"></i>
+                    <p class="font-bold">Ничего не найдено</p>
+                    <p class="text-sm mt-1">Попробуйте изменить запрос или выбрать другую категорию.</p>
+                </div>`;
+                return;
+            }
+
+            visibleDishes.forEach(dish => {
                 const qty = cart[dish.id] || 0;
-                
+                const isFavorite = favorites.includes(dish.id);
                 const card = document.createElement('div');
-                card.className = "bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow border border-gray-100 flex flex-col justify-between";
-                
+                card.className = "dish-card bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow border border-gray-100 flex flex-col justify-between";
                 card.innerHTML = `
                     <div>
-                        <div class="relative h-48 overflow-hidden bg-gray-100">
-                            <img src="${dish.image}" alt="${dish.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <div class="dish-photo relative h-48 overflow-hidden bg-gray-100">
+                            <img src="${dish.image}" alt="${dish.name}" loading="lazy" class="w-full h-full object-cover">
+                            <button type="button" class="favorite-btn ${isFavorite ? "is-favorite" : ""}"
+                                onclick="toggleFavorite(${dish.id})" aria-label="${isFavorite ? "Убрать из избранного" : "Добавить в избранное"}"
+                                aria-pressed="${isFavorite}">
+                                <i class="${isFavorite ? "fa-solid" : "fa-regular"} fa-heart"></i>
+                            </button>
+                            <span class="absolute bottom-3 left-3 bg-white/95 text-sakuraGreen text-xs font-bold px-3 py-1 rounded-full">${dish.category}</span>
                         </div>
                         <div class="p-5">
-                            <div class="flex justify-between items-start mb-2">
+                            <div class="flex justify-between items-start gap-2 mb-2">
                                 <h3 class="font-bold text-base text-sakuraDark">${dish.name}</h3>
-                                <span class="text-xs text-gray-500 font-medium bg-gray-100 px-2 py-0.5 rounded">${dish.weight}</span>
+                                <span class="text-xs text-gray-500 font-medium bg-gray-100 px-2 py-0.5 rounded whitespace-nowrap">${dish.weight}</span>
                             </div>
                             <p class="text-xs text-gray-600 line-clamp-2 mb-4">${dish.composition}</p>
                         </div>
                     </div>
-                    <div class="p-5 pt-0 flex items-center justify-between">
-                        <span class="text-lg font-bold text-sakuraOrange">${dish.price} грн</span>
+                    <div class="p-5 pt-0 flex items-center justify-between gap-2">
+                        <span class="text-lg font-bold text-sakuraOrange whitespace-nowrap">${dish.price} грн</span>
                         <div id="controls-${dish.id}">
                             ${qty === 0 ? `
                                 <button onclick="updateQuantity(${dish.id}, 1)" class="bg-sakuraGreen hover:bg-sakuraGreenDark text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-1.5">
@@ -383,16 +481,23 @@
                                 </button>
                             ` : `
                                 <div class="flex items-center bg-sakuraGreen/10 rounded-xl overflow-hidden">
-                                    <button onclick="updateQuantity(${dish.id}, -1)" class="px-3 py-2 text-sakuraGreen hover:bg-sakuraGreen hover:text-white transition-colors font-bold">-</button>
+                                    <button aria-label="Уменьшить количество" onclick="updateQuantity(${dish.id}, -1)" class="px-3 py-2 text-sakuraGreen hover:bg-sakuraGreen hover:text-white transition-colors font-bold">-</button>
                                     <span class="px-3 text-sm font-bold text-sakuraGreen">${qty}</span>
-                                    <button onclick="updateQuantity(${dish.id}, 1)" class="px-3 py-2 text-sakuraGreen hover:bg-sakuraGreen hover:text-white transition-colors font-bold">+</button>
+                                    <button aria-label="Увеличить количество" onclick="updateQuantity(${dish.id}, 1)" class="px-3 py-2 text-sakuraGreen hover:bg-sakuraGreen hover:text-white transition-colors font-bold">+</button>
                                 </div>
                             `}
                         </div>
-                    </div>
-                `;
+                    </div>`;
                 grid.appendChild(card);
             });
+        }
+
+        function toggleFavorite(dishId) {
+            favorites = favorites.includes(dishId)
+                ? favorites.filter(id => id !== dishId)
+                : [...favorites, dishId];
+            saveFavorites();
+            renderDishes();
         }
 
         // Изменение количества товара
@@ -404,6 +509,7 @@
             if (cart[dishId] <= 0) {
                 delete cart[dishId];
             }
+            localStorage.setItem("sakura-cart", JSON.stringify(cart));
             renderDishes();
             updateCartUI();
         }
@@ -473,6 +579,7 @@
 
         function deleteItem(id) {
             delete cart[id];
+            localStorage.setItem("sakura-cart", JSON.stringify(cart));
             renderDishes();
             updateCartUI();
         }
@@ -501,6 +608,14 @@
 
         cartBtn.addEventListener('click', () => {
             cartDrawer.classList.remove('hidden');
+            document.getElementById("close-cart").focus();
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                cartDrawer.classList.add("hidden");
+                document.getElementById("success-modal").classList.add("hidden");
+            }
         });
 
         closeCartBtn.addEventListener('click', () => {
@@ -533,6 +648,7 @@
                 if (result.success) {
                     // Очистка корзины
                     cart = {};
+                    localStorage.removeItem("sakura-cart");
                     renderDishes();
                     updateCartUI();
                     cartDrawer.classList.add('hidden');
